@@ -1,7 +1,7 @@
 name: MinecraftShop
 version: 1.0.0
 main: io.github.revenshadex.minecraftshop.MinecraftShop
-api-version: '26.1'
+api-version: '1.21.11'
 authors: [RevenShadeX]
 description: GUI-first player-to-player auction house for Paper.
 softdepend: [Vault]
