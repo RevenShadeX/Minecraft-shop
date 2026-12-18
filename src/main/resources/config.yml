@@ -11,6 +11,6 @@ economy:
   require-vault: true
 status:
   enabled: true
-  server-name: "Zenith SMP"
+  server-name: "BloodLust SPM"
   # Set this to the address players use to join your server.
   server-ip: "Set in config"
