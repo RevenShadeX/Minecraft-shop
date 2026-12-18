@@ -1,0 +1,22 @@
+# MinecraftShop configuration
+# All player-facing actions are designed around clickable inventory menus.
+
+auction:
+  max-active-listings-per-player: 10
+  default-expiry-hours: 72
+  minimum-price: 1.0
+  maximum-price: 1000000000.0
+  listing-fee: 0.0
+  sale-tax-percent: 0.0
+
+storage:
+  # SQLite database file is stored in the plugin data folder.
+  type: sqlite
+
+economy:
+  # Requires Vault and a Vault-compatible economy provider.
+  require-vault: true
+
+gui:
+  title: "&8Player Auction House"
+  rows: 6
