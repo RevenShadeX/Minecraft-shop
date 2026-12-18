@@ -156,11 +156,22 @@ public final class MinecraftShop extends JavaPlugin implements Listener {
         Listing l=getListing(id);if(l==null){p.sendMessage("§cListing unavailable.");openBrowse(p,0);return;}
         if(l.seller().equals(p.getUniqueId())){p.sendMessage("§cYou cannot buy your own listing.");return;}
         if(!economyReady()){p.sendMessage("§cThe server economy is unavailable. Contact an administrator.");return;}
-        if(!money(p,l.price(),true)){p.sendMessage("§cYou do not have enough money.");return;}
-        if(!paySeller(l.seller(),l.price())){money(p,l.price(),false);p.sendMessage("§cPayment failed. Your money was refunded.");return;}
-        try(PreparedStatement ps=db.prepareStatement("DELETE FROM listings WHERE id=?")){ps.setInt(1,id);if(ps.executeUpdate()!=1){money(p,l.price(),false);p.sendMessage("§cListing changed. Your money was refunded.");return;}}
-        catch(SQLException e){money(p,l.price(),false);p.sendMessage("§cPurchase failed; your money was refunded.");getLogger().severe(e.getMessage());return;}
+        try(PreparedStatement ps=db.prepareStatement("DELETE FROM listings WHERE id=?")) {
+            ps.setInt(1,id);
+            if(ps.executeUpdate()!=1){p.sendMessage("§cListing changed. Refresh the auction house.");openBrowse(p,0);return;}
+        } catch(SQLException e){p.sendMessage("§cPurchase could not be completed.");getLogger().severe(e.getMessage());return;}
+        if(!money(p,l.price(),true)){restoreListing(l);p.sendMessage("§cYou do not have enough money.");return;}
+        if(!paySeller(l.seller(),l.price())){
+            boolean refunded=money(p,l.price(),false);restoreListing(l);
+            p.sendMessage(refunded?"§cPayment failed. Your money was refunded.":"§cPayment failed. Contact an administrator immediately.");
+            return;
+        }
         giveOrMail(p,l.item(),"Purchased item");p.sendMessage("§aPurchase complete for §6"+format(l.price())+"§a.");openBrowse(p,0);
+    }
+    private void restoreListing(Listing l){
+        try(PreparedStatement ps=db.prepareStatement("INSERT OR REPLACE INTO listings(id,seller,seller_name,item,price,expires) VALUES(?,?,?,?,?,?)")){
+            ps.setInt(1,l.id());ps.setString(2,l.seller().toString());ps.setString(3,l.sellerName());ps.setString(4,encode(l.item()));ps.setDouble(5,l.price());ps.setLong(6,l.expires());ps.executeUpdate();
+        }catch(Exception e){getLogger().severe("CRITICAL: could not restore listing #"+l.id()+": "+e.getMessage());}
     }
     private void createListing(Player p){
         Draft d=drafts.get(p.getUniqueId());if(d==null)return;
@@ -209,6 +220,5 @@ public final class MinecraftShop extends JavaPlugin implements Listener {
             case MAIL -> {if(slot==49)claimAll(p);else if(slot==53)openMain(p);}
         }
     }
-    @EventHandler public void close(InventoryCloseEvent e){if(e.getView().getTitle().equals(SELL))drafts.remove(e.getPlayer().getUniqueId());}
     @EventHandler public void quit(PlayerQuitEvent e){drafts.remove(e.getPlayer().getUniqueId());selected.remove(e.getPlayer().getUniqueId());}
 }
