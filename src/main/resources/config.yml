@@ -3,9 +3,14 @@ auction:
   default-expiry-hours: 72
   minimum-price: 1.0
   maximum-price: 1000000000.0
-  # Price is changed through GUI buttons in increments of 10, 100 and 1000.
+  # Prices use the server economy provided by Vault (for example EssentialsX Economy).
 storage:
   type: sqlite
 economy:
   provider: Vault
   require-vault: true
+status:
+  enabled: true
+  server-name: "Zenith SMP"
+  # Set this to the address players use to join your server.
+  server-ip: "Set in config"
