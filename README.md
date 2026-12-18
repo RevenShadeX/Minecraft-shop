@@ -27,7 +27,7 @@ Set status.server-ip and status.server-name in plugins/MinecraftShop/config.yml.
 ## Build
 mvn clean package
 
-The shaded plugin JAR is generated in target/minecraft-shop-1.0.0.jar.
+The shaded plugin JAR is generated in target/minecraft-shop-1.0.1.jar.
 
 ## Install
 Install Vault and your economy provider, copy the plugin JAR into plugins/, then restart. Run /ah in-game.
