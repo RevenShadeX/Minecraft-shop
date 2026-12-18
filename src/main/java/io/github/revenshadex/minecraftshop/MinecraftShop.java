@@ -16,6 +16,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
 
@@ -37,6 +41,8 @@ public final class MinecraftShop extends JavaPlugin implements Listener {
     private Class<?> economyClass;
     private final Map<UUID,Draft> drafts=new HashMap<>();
     private final Map<UUID,Integer> selected=new HashMap<>();
+    private final Map<UUID,Scoreboard> previousBoards=new HashMap<>();
+    private final Map<UUID,Scoreboard> statusBoards=new HashMap<>();
     private record Draft(ItemStack item,double price) {}
     private record Listing(int id,UUID seller,String sellerName,ItemStack item,double price,long expires) {}
 
@@ -53,9 +59,16 @@ public final class MinecraftShop extends JavaPlugin implements Listener {
         setupEconomy();
         getServer().getPluginManager().registerEvents(this,this);
         Bukkit.getScheduler().runTaskTimer(this,this::expireListings,20L*60,20L*60);
+        if(getConfig().getBoolean("status.enabled",true)) {
+            for(Player player:Bukkit.getOnlinePlayers()) showStatus(player);
+            Bukkit.getScheduler().runTaskTimer(this,()->{for(Player player:Bukkit.getOnlinePlayers()) updateStatus(player);},20L,20L);
+        }
         getLogger().info("MinecraftShop enabled.");
     }
-    @Override public void onDisable(){ try{if(db!=null)db.close();}catch(SQLException ignored){} }
+    @Override public void onDisable(){
+        for(Player player:Bukkit.getOnlinePlayers()) restoreStatus(player);
+        try{if(db!=null)db.close();}catch(SQLException ignored){}
+    }
 
     private void setupEconomy() {
         try {
@@ -222,5 +235,52 @@ public final class MinecraftShop extends JavaPlugin implements Listener {
             case MAIL -> {if(slot==49)claimAll(p);else if(slot==53)openMain(p);}
         }
     }
-    @EventHandler public void quit(PlayerQuitEvent e){drafts.remove(e.getPlayer().getUniqueId());selected.remove(e.getPlayer().getUniqueId());}
+    private void showStatus(Player p) {
+        if(!getConfig().getBoolean("status.enabled",true))return;
+        Scoreboard board=Bukkit.getScoreboardManager().getNewScoreboard();
+        Objective objective=board.registerNewObjective("zenithstatus","dummy","§c§l"+getConfig().getString("status.server-name","Zenith SMP"));
+        objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+        previousBoards.put(p.getUniqueId(),p.getScoreboard());
+        statusBoards.put(p.getUniqueId(),board);
+        p.setScoreboard(board);
+        updateStatus(p);
+    }
+    private void updateStatus(Player p) {
+        Scoreboard board=statusBoards.get(p.getUniqueId());
+        if(board==null)return;
+        Objective objective=board.getObjective("zenithstatus");
+        if(objective==null)return;
+        String[] lines={
+            "§7Server: §f"+getConfig().getString("status.server-name","Zenith SMP"),
+            "§7IP: §f"+getConfig().getString("status.server-ip","Set in config"),
+            "§7Online: §a"+Bukkit.getOnlinePlayers().size()+"§7/§f"+Bukkit.getMaxPlayers(),
+            "§7Ping: §f"+p.getPing()+" ms",
+            "§7Playtime: §f"+playtime(p),
+            "§8 ",
+            "§c§lZENITH SMP"
+        };
+        for(String old:new HashSet<>(board.getEntries()))board.resetScores(old);
+        int score=lines.length;
+        for(int i=0;i<lines.length;i++) {
+            String entry="§"+Integer.toHexString(i);
+            Team team=board.getTeam("zs"+i);
+            if(team==null)team=board.registerNewTeam("zs"+i);
+            if(!team.hasEntry(entry))team.addEntry(entry);
+            team.setPrefix(lines[i].length()>64?lines[i].substring(0,64):lines[i]);
+            objective.getScore(entry).setScore(score--);
+        }
+    }
+    private String playtime(Player p) {
+        long seconds=p.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE)/20L;
+        long hours=seconds/3600,minutes=(seconds%3600)/60;
+        return hours+"h "+minutes+"m";
+    }
+    private void restoreStatus(Player p) {
+        UUID id=p.getUniqueId();
+        Scoreboard old=previousBoards.remove(id);
+        statusBoards.remove(id);
+        if(old!=null)p.setScoreboard(old);
+    }
+    @EventHandler public void join(org.bukkit.event.player.PlayerJoinEvent e){if(getConfig().getBoolean("status.enabled",true))showStatus(e.getPlayer());}
+    @EventHandler public void quit(PlayerQuitEvent e){drafts.remove(e.getPlayer().getUniqueId());selected.remove(e.getPlayer().getUniqueId());previousBoards.remove(e.getPlayer().getUniqueId());statusBoards.remove(e.getPlayer().getUniqueId());}
 }
