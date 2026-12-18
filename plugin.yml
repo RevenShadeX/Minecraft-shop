@@ -1,5 +1,5 @@
 name: MinecraftShop
-version: 1.0.0
+version: 1.0.1
 main: io.github.revenshadex.minecraftshop.MinecraftShop
 api-version: '1.21.11'
 authors: [RevenShadeX]
