@@ -1,0 +1,13 @@
+name: MinecraftShop
+version: 0.1.0-SNAPSHOT
+main: io.github.revenshadex.minecraftshop.MinecraftShop
+api-version: '26.3'
+authors: [RevenShadeX]
+description: A GUI-first player-to-player auction house.
+softdepend: [Vault]
+
+commands:
+  ah:
+    description: Open the player auction house.
+    usage: /ah
+    aliases: [auctionhouse, auction]
