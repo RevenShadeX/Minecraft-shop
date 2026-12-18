@@ -238,7 +238,7 @@ public final class MinecraftShop extends JavaPlugin implements Listener {
     private void showStatus(Player p) {
         if(!getConfig().getBoolean("status.enabled",true))return;
         Scoreboard board=Bukkit.getScoreboardManager().getNewScoreboard();
-        Objective objective=board.registerNewObjective("zenithstatus","dummy","§c§l"+getConfig().getString("status.server-name","Zenith SMP"));
+        Objective objective=board.registerNewObjective("zenithstatus","dummy","§c§l"+getConfig().getString("status.server-name","BloodLust SPM"));
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         previousBoards.put(p.getUniqueId(),p.getScoreboard());
         statusBoards.put(p.getUniqueId(),board);
@@ -251,13 +251,13 @@ public final class MinecraftShop extends JavaPlugin implements Listener {
         Objective objective=board.getObjective("zenithstatus");
         if(objective==null)return;
         String[] lines={
-            "§7Server: §f"+getConfig().getString("status.server-name","Zenith SMP"),
+            "§7Server: §f"+getConfig().getString("status.server-name","BloodLust SPM"),
             "§7IP: §f"+getConfig().getString("status.server-ip","Set in config"),
             "§7Online: §a"+Bukkit.getOnlinePlayers().size()+"§7/§f"+Bukkit.getMaxPlayers(),
             "§7Ping: §f"+p.getPing()+" ms",
             "§7Playtime: §f"+playtime(p),
             "§8 ",
-            "§c§lZENITH SMP"
+            "§c§lBLOODLUST SPM"
         };
         for(String old:new HashSet<>(board.getEntries()))board.resetScores(old);
         int score=lines.length;
