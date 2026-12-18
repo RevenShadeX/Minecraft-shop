@@ -20,7 +20,7 @@ A separate scoreboard sidebar displays server name, configured server IP, online
 Set status.server-ip and status.server-name in plugins/MinecraftShop/config.yml. Disable it with status.enabled: false.
 
 ## Requirements
-- Paper 26.3 / Java 25
+- Paper 1.21.11 / Java 21
 - Vault
 - A Vault-compatible economy provider, such as EssentialsX Economy
 
