@@ -1,6 +1,6 @@
 # MinecraftShop
 
-A GUI-first player-to-player auction house for Zenith SMP. The /ah marketplace is separate from any server shop or quick-sell plugin.
+A GUI-first player-to-player auction house for BloodLust SPM. The /ah marketplace is separate from any server shop or quick-sell plugin.
 
 ## Auction House
 - /ah opens the player-to-player Auction House.
