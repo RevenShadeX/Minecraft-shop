@@ -13,13 +13,13 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '21'
           cache: maven
       - name: Build plugin
         run: mvn --batch-mode clean package
       - name: Upload plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: MinecraftShop
-          path: target/minecraft-shop-1.0.0.jar
+          name: MinecraftShop-1.0.1-Paper-1.21.11
+          path: target/minecraft-shop-1.0.1.jar
           if-no-files-found: error
